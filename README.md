@@ -41,8 +41,10 @@ Select one or more walls on the Walls layer, then click *Convert Selected Walls 
 **Configuring a window**
 Double-click a window wall to open the normal Wall Configuration sheet — it gains a *Better Window* section with:
 - **Treat as Better Window** — toggle the wall's window behavior on/off without losing its other settings.
-- **Material** — Glass or Opaque.
-- **Passage While Open** — *Anyone can pass* (normal open door) or *Size-limited (Vaultable)*, which reveals a **Max Size to Vault** dropdown.
+- **Material** — Glass or Opaque. A shortcut that fills in the native Sight and Light fields; any other combination shows as *Custom*.
+- **Passage While Open** — *Anyone can pass* (normal open door), *Size-limited (Vaultable)*, which reveals a **Max Size to Vault** dropdown, or *Blocked*, which stops everyone like a wall while still letting sight, light, and sound through.
+
+All native wall settings (sight, light, sound, movement, proximity range, door type, sounds, animation) stay available and are kept when a wall becomes a Better Window. Only a plain wall becomes a door, and only a fully solid wall receives the default material.
 
 **Interacting**
 Left-click the window icon to open/close it, same as a core door. GMs can right-click to lock/unlock it.
@@ -54,7 +56,7 @@ Found under Foundry's **Configure Settings → Module Settings → Better Window
 | Setting | Description |
 |---|---|
 | Enable Better Window | Turns the entire module on or off. Disabling stops all Better Windows behavior. Requires reloading the application after changing. |
-| Default Material | Material applied to every newly drawn or converted window. |
+| Default Material | Material applied to solid walls when they become a window. Walls with their own sight or light settings keep them. |
 | Default Passage While Open | Passage-while-open behavior applied to every newly drawn or converted window. |
 | Default Vault Size | Max Size to Vault applied to every newly drawn or converted window (when vaultable). |
 
@@ -62,9 +64,9 @@ Existing windows are never changed retroactively by these settings — adjust in
 
 ## Compatibility
 
-- **Foundry VTT**: v14 (verified against the current stable build).
+- **Foundry VTT**: v14 (verified for 14.371).
 - **Game system**: none required. The vaultable size cap uses dnd5e's actor size scale when dnd5e is the active system; on any other system, windows can still be marked vaultable, they simply aren't size-restricted.
-- Built on documented, public Foundry APIs (`WallDocument`, `DoorControl`, `CONFIG.Canvas.doorControlClass`, standard hooks) with no socket usage and no monkey-patching, for the best chance of coexisting with other door- or wall-related modules.
+- Built on documented, public Foundry APIs (`CONFIG.Wall.documentClass`, `CONFIG.Canvas.doorControlClass`, standard hooks) with no socket usage and no monkey-patching, for the best chance of coexisting with other door- or wall-related modules.
 - **[Arms Reach](https://foundryvtt.com/packages/arms-reach)**: tested, compatible.
 
 ## Credits

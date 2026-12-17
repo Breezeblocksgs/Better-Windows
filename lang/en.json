@@ -13,14 +13,17 @@
       "Legend": "Better Window",
       "Enabled": "Treat as Better Window",
       "Material": "Material",
-      "MaterialGlass": "Glass (see and hear through)",
+      "MaterialGlass": "Glass (see through, blocks sound)",
       "MaterialOpaque": "Opaque (blocks sight and sound)",
       "ClosedMovement": "Passage While Open",
       "ClosedMovementBlocked": "Anyone can pass",
       "ClosedMovementVaultable": "Size-limited (Vaultable)",
-      "ClosedMovementHint": "Applies only while the window is open. Closed or locked windows always block movement. A size-limited pass-through has no prompts, animation, or rolls.",
+      "ClosedMovementHint": "Applies only while the window is open.",
       "MaxVaultSize": "Max Size to Vault",
-      "MaxVaultSizeHint": "Tokens of this size or smaller can pass through the open window; larger tokens are blocked even while it's open."
+      "MaxVaultSizeHint": "Larger tokens are stopped even while the window is open.",
+      "MaterialCustom": "Custom (as set below)",
+      "MaterialHint": "Fills in Sight and Light below. Any other wall setting is kept.",
+      "ClosedMovementImpassable": "Blocked (no one can pass)"
     },
     "DoorControl": {
       "Open": "Open Window",
@@ -38,7 +41,7 @@
       },
       "DefaultMaterial": {
         "Name": "Default Material",
-        "Hint": "The Material pre-filled on every newly drawn or converted Better Window. Existing windows are unaffected; change it per-window in Wall Configuration."
+        "Hint": "The Material applied to solid walls when they become a Better Window. Walls that already have their own sight or light settings, such as Foundry windows, keep them."
       },
       "DefaultClosedMovement": {
         "Name": "Default Passage While Open",

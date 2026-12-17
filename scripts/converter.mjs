@@ -4,8 +4,8 @@ import { getDefaultWindowFlagPatch } from "./settings.mjs";
 /**
  * Convert every currently-selected wall on the active scene into a Better
  * Window, in a single batched embedded-document update. No-op + a localized
- * notice when nothing is selected. Never touches unselected walls, and only
- * writes the door/restriction/flag fields it owns.
+ * notice when nothing is selected. Never touches unselected walls, and keeps
+ * each wall's existing configuration (see windowWallChanges).
  */
 export async function convertSelectedWalls() {
   const walls = canvas.walls?.controlled ?? [];
@@ -16,7 +16,7 @@ export async function convertSelectedWalls() {
 
   const updates = walls.map((wall) => ({
     _id: wall.document.id,
-    ...buildWallUpdate(getDefaultWindowFlagPatch()),
+    ...buildWallUpdate(wall.document, getDefaultWindowFlagPatch()),
   }));
 
   await canvas.scene.updateEmbeddedDocuments("Wall", updates);

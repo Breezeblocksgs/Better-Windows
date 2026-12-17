@@ -1,4 +1,4 @@
-import { MODULE_ID, buildWallUpdate, getWindowFlag } from "./repository.mjs";
+import { MODULE_ID, getWindowFlag } from "./repository.mjs";
 import { getCachedWindowIconTexture } from "./icon-assets.mjs";
 
 let ParentDoorControl = null;
@@ -76,11 +76,7 @@ export function registerDoorControlClass() {
       const wall = this.wall.document;
       const isLocked = wall.ds === CONST.WALL_DOOR_STATES.LOCKED;
       const nextState = isLocked ? CONST.WALL_DOOR_STATES.CLOSED : CONST.WALL_DOOR_STATES.LOCKED;
-      const willBeLocked = nextState === CONST.WALL_DOOR_STATES.LOCKED;
-
-      // Single update: lock/unlock and the movement restriction that follows
-      // from it land atomically, never as two separate writes.
-      await wall.update({ ...buildWallUpdate(flag, { isLocked: willBeLocked }), ds: nextState });
+      await wall.update({ ds: nextState });
     }
   }
 

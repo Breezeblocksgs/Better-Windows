@@ -5,6 +5,7 @@ import { onPreCreateWall, onRenderSceneControls, registerSceneControlButton, res
 import { onRenderWallConfig } from "./wall-config.mjs";
 import { warmWindowIconTextures } from "./icon-assets.mjs";
 import { registerVaultGuard } from "./vault-guard.mjs";
+import { registerWallDocumentClass } from "./wall-document.mjs";
 import { isModuleEnabled, registerSettings } from "./settings.mjs";
 
 Hooks.once("init", () => {
@@ -17,6 +18,7 @@ Hooks.once("init", () => {
 
   console.info(`${MODULE_ID} | Initializing`);
   registerDoorControlClass();
+  registerWallDocumentClass();
   registerVaultGuard();
 
   Hooks.on("getSceneControlButtons", (controls) => {

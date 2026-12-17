@@ -10,7 +10,7 @@ const cachedTextures = { closed: null, open: null, locked: null };
 
 /** Load (or return cached) texture for one window visual state: "closed" | "open" | "locked". */
 export async function getWindowIconTexture(state = "closed") {
-  cachedTextures[state] ??= await loadTexture(ICON_PATHS[state]);
+  cachedTextures[state] ??= await foundry.canvas.loadTexture(ICON_PATHS[state]);
   return cachedTextures[state];
 }
 

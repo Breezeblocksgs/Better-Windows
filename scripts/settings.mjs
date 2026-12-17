@@ -53,6 +53,7 @@ export function registerSettings() {
     choices: {
       blocked: "BETTER_WINDOWS.Config.ClosedMovementBlocked",
       vaultable: "BETTER_WINDOWS.Config.ClosedMovementVaultable",
+      impassable: "BETTER_WINDOWS.Config.ClosedMovementImpassable",
     },
     default: CLOSED_MOVEMENTS[0], // "blocked"
   });

@@ -1,4 +1,4 @@
-import { MODULE_ID, buildWallUpdate } from "./repository.mjs";
+import { MODULE_ID, buildWallUpdate, getWindowFlag } from "./repository.mjs";
 import { getDefaultWindowFlagPatch } from "./settings.mjs";
 
 const ICON_PATH = `modules/${MODULE_ID}/icons/grid-2x2.svg`;
@@ -67,7 +67,9 @@ export function onPreCreateWall(document, data, options, userId) {
   if (userId !== game.user.id || !game.user.isGM) return;
   if (options.isUndo || options.fromCompendium) return;
 
-  document.updateSource(buildWallUpdate(getDefaultWindowFlagPatch()));
+  if (getWindowFlag(document)) return; // already configured through Foundry's wall palette
+
+  document.updateSource(buildWallUpdate(document, getDefaultWindowFlagPatch()));
 }
 
 export const drawModeIconPath = ICON_PATH;

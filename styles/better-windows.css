@@ -8,12 +8,3 @@ img.better-windows-tool-icon {
   vertical-align: middle;
   filter: brightness(0) invert(1);
 }
-
-.better-windows-fieldset .form-group {
-  margin-top: 0.5em;
-}
-
-.better-windows-fieldset .hint {
-  font-size: var(--font-size-12, 12px);
-  opacity: 0.8;
-}

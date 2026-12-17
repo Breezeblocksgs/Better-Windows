@@ -1,4 +1,4 @@
-import { deriveRestrictions, normalizeWindowFlag } from "./policy.mjs";
+import { normalizeWindowFlag, windowWallChanges } from "./policy.mjs";
 import { getSizeOptions } from "./size-adapter.mjs";
 
 export const MODULE_ID = "better-windows";
@@ -21,34 +21,14 @@ export function getWindowFlag(wall) {
 }
 
 /**
- * Build a single Wall update payload for a given window flag patch and lock
- * state. Callers (draw mode, converter, WallConfig, DoorControl) all route
- * through this so restriction fields are never computed ad hoc.
- * @param {Partial<import("./policy.mjs").DEFAULT_WINDOW_FLAG> & {enabled: boolean}} flagPatch
- * @param {{ isLocked?: boolean, doorState?: number }} options
+ * Build the Wall update that turns a wall into a Better Window, keeping the
+ * wall's existing core configuration (see windowWallChanges).
+ * @param {{door: number, sight: number, light: number}} wall
+ * @param {{material: string, closedMovement: string, maxVaultSize: string|null}} defaults
  */
-export function buildWallUpdate(flagPatch, { isLocked = false } = {}) {
-  const constants = globalThis.CONST;
-  const flag = normalizeWindowFlag(flagPatch, validSizeKeys());
-
-  if (!flagPatch.enabled) {
-    return { [`flags.${MODULE_ID}.-=${FLAG_KEY}`]: null };
-  }
-
-  const restrictions = deriveRestrictions(flag, isLocked, constants);
+export function buildWallUpdate(wall, { material, ...flag }) {
   return {
-    door: constants.WALL_DOOR_TYPES.DOOR,
-    ...restrictions,
-    [`flags.${MODULE_ID}.${FLAG_KEY}`]: flag,
+    ...windowWallChanges(wall, material, CONST),
+    [`flags.${MODULE_ID}.${FLAG_KEY}`]: normalizeWindowFlag(flag, validSizeKeys()),
   };
-}
-
-/**
- * Apply a window flag patch to a live Wall document in one update call.
- * @param {import("foundry.documents").WallDocument} wall
- * @param {Partial<import("./policy.mjs").DEFAULT_WINDOW_FLAG> & {enabled: boolean}} flagPatch
- * @param {{ isLocked?: boolean }} [options]
- */
-export function applyWindowFlag(wall, flagPatch, options) {
-  return wall.update(buildWallUpdate(flagPatch, options));
 }
