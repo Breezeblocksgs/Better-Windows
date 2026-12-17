@@ -1,51 +1,63 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchMaterial, materialFields, normalizeWindowFlag, windowWallChanges } from "../scripts/policy.mjs";
+import { migrateWindowFlag, normalizeWindowFlag, windowFromWall, windowRestrictions } from "../scripts/policy.mjs";
 
 // Minimal stand-in for Foundry's CONST enums, matching v14 Stable values.
-const CONST = {
-  EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40 },
-  WALL_DOOR_TYPES: { NONE: 0, DOOR: 1, SECRET: 2 },
-};
-const DEFAULTS = { enabled: false, schemaVersion: 1, closedMovement: "blocked", maxVaultSize: null };
+const CONST = { EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40 } };
+const normalize = (raw) => normalizeWindowFlag(raw, ["tiny", "med", "lg"], CONST);
+const senses = ({ light, sight, sound, move }) => ({ light, sight, sound, move });
 
-test("normalizeWindowFlag falls back to defaults for malformed input", () => {
-  assert.deepEqual(normalizeWindowFlag(null), DEFAULTS);
-  assert.deepEqual(normalizeWindowFlag({ closedMovement: "nope" }), DEFAULTS);
-});
-
-test("normalizeWindowFlag keeps every passage mode", () => {
-  for (const closedMovement of ["blocked", "vaultable", "impassable"]) {
-    assert.equal(normalizeWindowFlag({ closedMovement }).closedMovement, closedMovement);
+test("malformed flags fall back to a glass window that blocks nothing while open", () => {
+  for (const raw of [null, { material: "wood", closedMovement: "nope", maxVaultSize: "xl", open: { sight: 7 } }]) {
+    const flag = normalize(raw);
+    assert.equal(flag.enabled, false);
+    assert.equal(flag.material, "glass");
+    assert.equal(flag.closedMovement, "blocked");
+    assert.equal(flag.maxVaultSize, null);
+    assert.deepEqual(senses(windowRestrictions(flag, true, CONST)), { light: 0, sight: 0, sound: 0, move: 0 });
   }
 });
 
-test("normalizeWindowFlag only accepts maxVaultSize from the given valid-size list", () => {
-  assert.equal(normalizeWindowFlag({ maxVaultSize: "med" }).maxVaultSize, null);
-  assert.equal(normalizeWindowFlag({ maxVaultSize: "med" }, ["tiny", "med", "lg"]).maxVaultSize, "med");
-  assert.equal(normalizeWindowFlag({ maxVaultSize: "xl" }, ["tiny", "med", "lg"]).maxVaultSize, null);
+test("material decides sight and light while closed; only sound is adjustable", () => {
+  const closed = { sound: 10, sight: 40, light: 40 };
+  assert.deepEqual(senses(windowRestrictions(normalize({ material: "glass", closed }), false, CONST)),
+    { light: 0, sight: 0, sound: 10, move: 20 });
+  assert.deepEqual(senses(windowRestrictions(normalize({ material: "opaque", closed }), false, CONST)),
+    { light: 20, sight: 20, sound: 10, move: 20 });
 });
 
-test("a solid wall becomes a door with the default material", () => {
-  const wall = { door: 0, sight: 20, light: 20 };
-  assert.deepEqual(windowWallChanges(wall, "glass", CONST), { door: 1, sight: 0, light: 0 });
-  assert.deepEqual(windowWallChanges(wall, "opaque", CONST), { door: 1, sight: 20, light: 20 });
-});
-
-test("a native Foundry window keeps its proximity configuration", () => {
-  assert.deepEqual(windowWallChanges({ door: 0, sight: 30, light: 30 }, "glass", CONST), { door: 1 });
-  assert.deepEqual(windowWallChanges({ door: 0, sight: 30, light: 30 }, "opaque", CONST), { door: 1 });
-});
-
-test("door type and custom senses are kept", () => {
-  assert.deepEqual(windowWallChanges({ door: 2, sight: 10, light: 10 }, "glass", CONST), {});
-  assert.deepEqual(windowWallChanges({ door: 1, sight: 0, light: 20 }, "opaque", CONST), {});
-});
-
-test("matchMaterial round-trips materials and reports anything else as custom", () => {
+test("every restriction is adjustable while open, for both materials", () => {
   for (const material of ["glass", "opaque"]) {
-    assert.equal(matchMaterial(materialFields(material, CONST), CONST), material);
+    const flag = normalize({
+      material,
+      closedMovement: "impassable",
+      open: { light: 10, sight: 30, sound: 20, threshold: { light: 5, sight: 15, attenuation: true } },
+    });
+    assert.deepEqual(windowRestrictions(flag, true, CONST), {
+      light: 10, sight: 30, sound: 20, move: 20,
+      threshold: { light: null, sight: 15, sound: null, attenuation: true }, // ranges only apply to proximity senses
+    });
   }
-  assert.equal(matchMaterial({ sight: 30, light: 30 }, CONST), "custom");
-  assert.equal(matchMaterial({ sight: 0, light: 20 }, CONST), "custom");
+});
+
+test("only a blocked open window stops movement by itself", () => {
+  for (const [closedMovement, move] of [["blocked", 0], ["vaultable", 0], ["impassable", 20]]) {
+    assert.equal(windowRestrictions(normalize({ closedMovement }), true, CONST).move, move);
+  }
+});
+
+test("converted walls keep their sound; solid ones take the default material", () => {
+  const solid = { light: 20, sight: 20, sound: 20 };
+  const native = { light: 30, sight: 30, sound: 30, threshold: { sound: 10, attenuation: true } };
+  assert.equal(windowFromWall(solid, "glass", CONST).material, "glass");
+  assert.equal(windowFromWall(solid, "opaque", CONST).material, "opaque");
+  assert.deepEqual(windowFromWall(native, "opaque", CONST),
+    { material: "glass", closed: { sound: 30, threshold: { sound: 10, attenuation: true } } });
+});
+
+test("version 1 windows take their material from the wall, version 2 ones do not", () => {
+  const wall = { light: 20, sight: 20, sound: 0 };
+  assert.equal(migrateWindowFlag({ schemaVersion: 1 }, wall, CONST).material, "opaque");
+  assert.equal(migrateWindowFlag({ schemaVersion: 1 }, { ...wall, sight: 0 }, CONST).material, "glass");
+  assert.equal(migrateWindowFlag({ schemaVersion: 2, material: "glass" }, wall, CONST).material, "glass");
 });

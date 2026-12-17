@@ -1,61 +1,38 @@
 import { getWindowFlag } from "./repository.mjs";
-import { getSizeRank, getTokenSizeKey, isDnd5e } from "./size-adapter.mjs";
+import { getSizeRank, getTokenSizeKey } from "./size-adapter.mjs";
 
 /**
- * A window is only ever passable while OPEN — closed/locked always block at
- * the wall level (policy.mjs). But Foundry's native open-door handling
- * bypasses ALL restriction fields once ds === OPEN, and Wall has no
- * per-token-size field to begin with, so a "vaultable" open window's size
- * cap has to be enforced here, at the movement-update boundary: no path
- * animation or partial-step handling, just accept/reject the whole move,
- * matching the contract's "plain collision behavior" bar.
+ * Foundry's walls know nothing about token size, so the cap of a size-limited
+ * open window is enforced here: a move whose path crosses one is rejected.
+ * @returns {false|void}
  */
-export function registerVaultGuard() {
-  Hooks.on("preUpdateToken", onPreUpdateToken);
-}
+export function onPreMoveToken(token, movement) {
+  if (movement.method === "undo" || movement.constrainOptions?.ignoreWalls) return;
+  const tokenRank = getSizeRank(getTokenSizeKey(token));
+  if (tokenRank === null) return; // another system, or no size data: don't guess, allow
 
-function onPreUpdateToken(tokenDocument, changes) {
-  if (!isDnd5e()) return true; // no size adapter for this system: no gating
-  if (changes.x === undefined && changes.y === undefined) return true;
+  const windows = token.parent.walls.filter((wall) => {
+    const flag = wall.isOpen ? getWindowFlag(wall) : null;
+    if (flag?.closedMovement !== "vaultable") return false;
+    const cap = getSizeRank(flag.maxVaultSize);
+    return cap !== null && tokenRank > cap;
+  });
 
-  const sizeKey = getTokenSizeKey(tokenDocument);
-  const tokenRank = getSizeRank(sizeKey);
-  if (tokenRank === null) return true; // unknown/missing size data: don't guess, allow
-
-  // Measure from document fields, not the live placeable: Foundry previews drag
-  // movement on the canvas object before preUpdateToken fires, so `object.center`
-  // is often already at (or near) the destination by the time this hook runs.
-  const grid = tokenDocument.parent?.grid ?? canvas.grid;
-  const halfWidth = (tokenDocument.width * grid.size) / 2;
-  const halfHeight = (tokenDocument.height * grid.size) / 2;
-  const origin = { x: tokenDocument.x + halfWidth, y: tokenDocument.y + halfHeight };
-  const destination = {
-    x: (changes.x ?? tokenDocument.x) + halfWidth,
-    y: (changes.y ?? tokenDocument.y) + halfHeight,
-  };
-
-  const blockingWall = findBlockingVaultWall(tokenDocument.parent, origin, destination, tokenRank);
-  if (!blockingWall) return true;
-
-  ui.notifications.warn(game.i18n.localize("BETTER_WINDOWS.Notifications.TooLargeToVault"));
-  return false;
-}
-
-function findBlockingVaultWall(scene, origin, destination, tokenRank) {
-  for (const wall of scene?.walls ?? []) {
-    if (wall.door !== CONST.WALL_DOOR_TYPES.DOOR) continue;
-    if (wall.ds !== CONST.WALL_DOOR_STATES.OPEN) continue; // closed/locked already block everyone natively
-
-    const flag = getWindowFlag(wall);
-    if (!flag || flag.closedMovement !== "vaultable" || !flag.maxVaultSize) continue;
-
-    const capRank = getSizeRank(flag.maxVaultSize);
-    if (capRank === null || tokenRank <= capRank) continue;
-
-    const [x1, y1, x2, y2] = wall.c;
-    if (foundry.utils.lineSegmentIntersects(origin, destination, { x: x1, y: y1 }, { x: x2, y: y2 })) {
-      return wall;
+  let from = movement.origin;
+  for (const to of movement.passed.waypoints) {
+    const ignoresWalls = CONFIG.Token.movement.actions[to.action]?.walls === null;
+    if (!ignoresWalls && windows.some((wall) => crosses(token, from, to, wall))) {
+      ui.notifications.warn(game.i18n.localize("BETTER_WINDOWS.Notifications.TooLargeToVault"));
+      return false;
     }
+    from = to;
   }
-  return null;
+}
+
+function crosses(token, from, to, wall) {
+  if (!wall.includedInLevel(to.level)) return false;
+  const [x1, y1, x2, y2] = wall.c;
+  const a = token.getMovementOrigin(from);
+  const b = token.getMovementOrigin(to);
+  return foundry.utils.lineSegmentIntersects(a, b, { x: x1, y: y1 }, { x: x2, y: y2 });
 }

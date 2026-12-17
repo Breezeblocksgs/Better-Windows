@@ -1,34 +1,33 @@
-import { normalizeWindowFlag, windowWallChanges } from "./policy.mjs";
+import { migrateWindowFlag, normalizeWindowFlag, windowFromWall, windowRestrictions } from "./policy.mjs";
 import { getSizeOptions } from "./size-adapter.mjs";
 
 export const MODULE_ID = "better-windows";
 export const FLAG_KEY = "window";
+export const FLAG_PATH = `flags.${MODULE_ID}.${FLAG_KEY}`;
 
-function validSizeKeys() {
-  return getSizeOptions().map((option) => option.key);
+export function normalizeFlag(raw) {
+  return normalizeWindowFlag(raw, getSizeOptions().map((option) => option.key), CONST);
 }
 
-/**
- * Read and normalize the Better Windows flag from a Wall document (or a
- * plain wall-data object during creation, before the Document exists yet).
- * @param {{ flags?: object, getFlag?: (scope: string, key: string) => unknown }} wall
- */
+/** The normalized window flag of a Wall document, or null when it is a regular wall. */
 export function getWindowFlag(wall) {
-  const raw = typeof wall.getFlag === "function"
-    ? wall.getFlag(MODULE_ID, FLAG_KEY)
-    : wall.flags?.[MODULE_ID]?.[FLAG_KEY];
-  return raw && raw.enabled === true ? normalizeWindowFlag(raw, validSizeKeys()) : null;
+  const raw = wall.flags?.[MODULE_ID]?.[FLAG_KEY];
+  return raw?.enabled === true ? normalizeFlag(migrateWindowFlag(raw, wall._source, CONST)) : null;
 }
 
-/**
- * Build the Wall update that turns a wall into a Better Window, keeping the
- * wall's existing core configuration (see windowWallChanges).
- * @param {{door: number, sight: number, light: number}} wall
- * @param {{material: string, closedMovement: string, maxVaultSize: string|null}} defaults
- */
-export function buildWallUpdate(wall, { material, ...flag }) {
+/** Core data of a brand-new window. */
+export function buildWindowData(defaults) {
+  const flag = normalizeFlag(defaults);
   return {
-    ...windowWallChanges(wall, material, CONST),
-    [`flags.${MODULE_ID}.${FLAG_KEY}`]: normalizeWindowFlag(flag, validSizeKeys()),
+    door: CONST.WALL_DOOR_TYPES.DOOR,
+    ds: CONST.WALL_DOOR_STATES.CLOSED,
+    ...windowRestrictions(flag, false, CONST),
+    flags: { [MODULE_ID]: { [FLAG_KEY]: flag } },
   };
+}
+
+/** Update that turns a regular wall into a window (the Wall document fills in the core fields). */
+export function buildConversion(wall, defaults) {
+  const flag = normalizeFlag({ ...defaults, ...windowFromWall(wall._source, defaults.material, CONST) });
+  return { _id: wall.id, flags: { [MODULE_ID]: { [FLAG_KEY]: flag } } };
 }

@@ -75,8 +75,8 @@ export function getDefaultClosedMovement() {
   return game.settings.get(MODULE_ID, SETTINGS.defaultClosedMovement);
 }
 
-/** The flag patch to stamp on a freshly drawn or converted window. */
-export function getDefaultWindowFlagPatch() {
+/** The settings of a freshly drawn or converted window. */
+export function getWindowDefaults() {
   return {
     enabled: true,
     material: getDefaultMaterial(),

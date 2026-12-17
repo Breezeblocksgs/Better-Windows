@@ -1,70 +1,80 @@
 /**
- * Pure mapping from Better Windows flag state to core Wall restriction fields.
- * No Foundry globals besides CONST — safe to unit test under plain Node.
+ * Pure rules of a Better Window: what its flag holds and what it blocks.
+ * Foundry's CONST is injected, so this is safe to unit test under plain Node.
  */
 
 export const MATERIALS = /** @type {const} */ (["glass", "opaque"]);
 export const CLOSED_MOVEMENTS = /** @type {const} */ (["blocked", "vaultable", "impassable"]);
+const SCHEMA_VERSION = 2;
 
-export const DEFAULT_WINDOW_FLAG = Object.freeze({
-  enabled: true,
-  schemaVersion: 1,
-  // Governs passage while the window is OPEN. "blocked" = open window behaves like a
-  // normal open door, anyone passes (legacy name, kept because saved walls use it).
-  // "vaultable" = passage is size-gated. "impassable" = nobody passes, like a wall.
-  closedMovement: "blocked",
-  // Largest token size (system-defined key, e.g. dnd5e's "med") allowed to pass
-  // through the OPEN window. null = no cap, anyone can pass — the only meaningful
-  // value for systems without a size-adapter. Ignored unless closedMovement is "vaultable".
-  maxVaultSize: null,
-});
+const oneOf = (list, value) => (list.includes(value) ? value : list[0]);
+
+function normalizeState(raw, senses, fallback, { EDGE_SENSE_TYPES }) {
+  const valid = Object.values(EDGE_SENSE_TYPES);
+  const state = { threshold: { attenuation: raw?.threshold?.attenuation === true } };
+  for (const sense of senses) {
+    const range = raw?.threshold?.[sense];
+    state[sense] = valid.includes(raw?.[sense]) ? raw[sense] : fallback;
+    state.threshold[sense] = Number.isFinite(range) && range >= 0 ? range : null;
+  }
+  return state;
+}
 
 /**
- * Normalize an arbitrary flag payload to a valid window flag, falling back to
+ * Normalize an arbitrary payload to a valid window flag, falling back to
  * defaults for missing or unrecognized values instead of throwing.
+ *
+ * - `material`: "glass" never blocks sight or light while closed, "opaque" always does.
+ * - `closedMovement`: passage while OPEN (legacy name, saved windows use it). "blocked" =
+ *   anyone passes, "vaultable" = capped by `maxVaultSize`, "impassable" = nobody passes.
+ * - `closed` / `open`: restrictions the user may adjust in each state.
  * @param {unknown} raw
- * @param {readonly string[]} [validSizeKeys] - system-provided valid size keys, if any
+ * @param {readonly string[]} validSizeKeys
+ * @param {typeof CONST} constants
  */
-export function normalizeWindowFlag(raw, validSizeKeys) {
-  const source = raw && typeof raw === "object" ? raw : {};
-  const closedMovement = CLOSED_MOVEMENTS.includes(source.closedMovement)
-    ? source.closedMovement
-    : DEFAULT_WINDOW_FLAG.closedMovement;
-  const maxVaultSize = validSizeKeys?.includes(source.maxVaultSize) ? source.maxVaultSize : null;
+export function normalizeWindowFlag(raw, validSizeKeys, constants) {
+  const { NONE, NORMAL } = constants.EDGE_SENSE_TYPES;
   return {
-    enabled: source.enabled === true,
-    schemaVersion: DEFAULT_WINDOW_FLAG.schemaVersion,
-    closedMovement,
-    maxVaultSize,
+    enabled: raw?.enabled === true,
+    schemaVersion: SCHEMA_VERSION,
+    material: oneOf(MATERIALS, raw?.material),
+    closedMovement: oneOf(CLOSED_MOVEMENTS, raw?.closedMovement),
+    maxVaultSize: validSizeKeys.includes(raw?.maxVaultSize) ? raw.maxVaultSize : null,
+    closed: normalizeState(raw?.closed, ["sound"], NORMAL, constants),
+    open: normalizeState(raw?.open, ["light", "sight", "sound"], NONE, constants),
   };
 }
 
-/** The core sight/light values a material stands for. */
-export function materialFields(material, { EDGE_SENSE_TYPES }) {
-  const sense = material === "glass" ? EDGE_SENSE_TYPES.NONE : EDGE_SENSE_TYPES.NORMAL;
-  return { sight: sense, light: sense };
-}
-
-/** The material matching a wall's current sight/light, or "custom" when neither does. */
-export function matchMaterial(wall, constants) {
-  return MATERIALS.find((material) => {
-    const { sight, light } = materialFields(material, constants);
-    return wall.sight === sight && wall.light === light;
-  }) ?? "custom";
-}
-
-/**
- * The only core Wall fields that change when a wall becomes a Better Window.
- * Anything already configured (proximity, limited, secret door, sound,
- * movement...) is kept; a fully solid wall gets the default material.
- * @param {{door: number, sight: number, light: number}} wall
- * @param {"glass"|"opaque"} material
- * @param {typeof CONST} constants - injected so this stays testable without Foundry loaded
- */
-export function windowWallChanges(wall, material, constants) {
-  const { DOOR, SECRET } = constants.WALL_DOOR_TYPES;
+/** The window settings a plain wall (or a window saved by version 1) stands for. */
+export function windowFromWall({ light, sight, sound, threshold }, solidMaterial, { EDGE_SENSE_TYPES }) {
+  const solid = light === EDGE_SENSE_TYPES.NORMAL && sight === EDGE_SENSE_TYPES.NORMAL;
   return {
-    ...(wall.door !== DOOR && wall.door !== SECRET ? { door: DOOR } : {}),
-    ...(matchMaterial(wall, constants) === "opaque" ? materialFields(material, constants) : {}),
+    material: solid ? solidMaterial : "glass",
+    closed: { sound, threshold: { sound: threshold?.sound, attenuation: threshold?.attenuation } },
+  };
+}
+
+/** Bring a saved flag to the current schema. Version 1 kept material and sound in the wall itself. */
+export function migrateWindowFlag(raw, wall, constants) {
+  return raw.schemaVersion === SCHEMA_VERSION ? raw : { ...raw, ...windowFromWall(wall, "opaque", constants) };
+}
+
+/** What a window blocks right now, as core Wall restriction fields. */
+export function windowRestrictions(flag, isOpen, { EDGE_SENSE_TYPES }) {
+  const { NONE, NORMAL, PROXIMITY } = EDGE_SENSE_TYPES;
+  const material = flag.material === "opaque" ? NORMAL : NONE;
+  const state = isOpen ? flag.open : { light: material, sight: material, ...flag.closed };
+  const range = (sense) => (state[sense] >= PROXIMITY ? state.threshold[sense] : null);
+  return {
+    light: state.light,
+    sight: state.sight,
+    sound: state.sound,
+    move: isOpen && flag.closedMovement !== "impassable" ? NONE : NORMAL,
+    threshold: {
+      light: range("light"),
+      sight: range("sight"),
+      sound: range("sound"),
+      attenuation: state.threshold.attenuation,
+    },
   };
 }

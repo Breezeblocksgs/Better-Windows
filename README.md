@@ -6,17 +6,18 @@ Tired of every window in Foundry being made of perfectly transparent glass—whe
 
 A Foundry VTT (v14) module that turns ordinary wall segments into interactive **windows** — glass or opaque, openable, lockable, and (optionally) small enough to climb through even while shut.
 
-Better Windows reuses Foundry's native door system under the hood: a window is a real core door (same `ds` open/closed/locked state, same permissions, no custom sockets), rendered with its own icon and configurable independently of every other door on the map.
+A Better Window has its own tool, its own configuration sheet, and its own sight, light, sound and movement rules. Foundry does not let modules add new kinds of objects to a scene, so each window is stored as a wall, but Foundry's wall sheet, palette and presets (and modules that modify them) no longer change how it behaves.
 
 ## Features
 ![Demo](https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmlreW1ncm16MnFqcm83ZXJsOThic3liY3AxNmY0bXRjZnV4a2kybCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Eciq0ExId6Xt9LWduH/giphy.gif)
 
 
-- **Draw or convert** — a dedicated Walls-layer tool draws new windows directly, or convert any selection of existing walls into windows in one batch action.
-- **Glass or opaque** — glass windows let sight, light, and sound pass while closed; opaque windows block them, just like a wall, until opened.
+- **Create or convert** — the *Create Better Window* tool in the Walls toolbar draws windows directly, or convert any selection of existing walls in one batch action.
+- **Glass or opaque** — glass can always be seen through; opaque blocks sight and light until opened, like a wooden shutter.
 - **Open / Closed / Locked**, with a distinct icon for each state so players can tell at a glance.
-- **Size-limited vaulting** — mark a window "vaultable" and cap the largest creature size (dnd5e size categories) that can climb through it while open. Bigger creatures are blocked even with the window open; everyone is blocked while it's closed or locked.
-- **Per-window configuration** — every window gets its own Material and Passage-While-Open settings, right inside the normal Wall Configuration sheet.
+- **Separate restrictions per state** — adjust sound while closed, and light, sight and sound while open.
+- **Token passage** — while open, let anyone through, only creatures up to a given size (dnd5e size categories), or no one.
+- **Sounds and animations** — the same ones Foundry offers for doors.
 - **World settings** — enable/disable the whole module, and set world-wide defaults (material, passage behavior, max vault size) applied to every newly created window.
 - **System-independent** — no hard dependency on any game system. The size-based vaulting cap activates automatically when dnd5e is the active system and is simply inert otherwise.
 
@@ -32,19 +33,21 @@ Then enable **Better Windows** in your world's module list.
 
 ## Usage
 
-**Drawing a window**
-Open the Walls layer controls, toggle the *Draw Better Window* tool, and draw a wall segment as usual. It's created as a closed window using your world's default material and passage settings.
+**Creating a window**
+Open the Walls controls, pick the *Create Better Window* tool, and draw a segment as you would a wall. It's created closed, using your world's default material and passage settings.
 
 **Converting existing walls**
-Select one or more walls on the Walls layer, then click *Convert Selected Walls to Better Windows*.
+Select one or more walls on the Walls layer, then click *Convert Selected Walls to Better Windows*. The wall's sound restriction is kept.
 
 **Configuring a window**
-Double-click a window wall to open the normal Wall Configuration sheet — it gains a *Better Window* section with:
-- **Treat as Better Window** — toggle the wall's window behavior on/off without losing its other settings.
-- **Material** — Glass or Opaque. A shortcut that fills in the native Sight and Light fields; any other combination shows as *Custom*.
-- **Passage While Open** — *Anyone can pass* (normal open door), *Size-limited (Vaultable)*, which reveals a **Max Size to Vault** dropdown, or *Blocked*, which stops everyone like a wall while still letting sight, light, and sound through.
+Double-click a window to open its Better Window Configuration:
+- **Material** — Glass or Opaque.
+- **When Closed or Locked** — sound restriction. Sight and light are defined by the material, and nobody can pass.
+- **When Open** — light and darkness, sight and sound restrictions, and **Token Passage**: *Anyone can pass*, *Size-limited* (with the largest size allowed) or *Blocked*.
+- **Window Configuration** — state, sound and animation, as for doors. Foundry only shows an animation when a texture is set.
 
-All native wall settings (sight, light, sound, movement, proximity range, door type, sounds, animation) stay available and are kept when a wall becomes a Better Window. Only a plain wall becomes a door, and only a fully solid wall receives the default material.
+**Updating from version 1**
+Existing windows are kept. Windows that used custom sight or light values while closed now follow their material instead: fully solid ones are opaque, all others are glass.
 
 **Interacting**
 Left-click the window icon to open/close it, same as a core door. GMs can right-click to lock/unlock it.
@@ -56,18 +59,18 @@ Found under Foundry's **Configure Settings → Module Settings → Better Window
 | Setting | Description |
 |---|---|
 | Enable Better Window | Turns the entire module on or off. Disabling stops all Better Windows behavior. Requires reloading the application after changing. |
-| Default Material | Material applied to solid walls when they become a window. Walls with their own sight or light settings keep them. |
-| Default Passage While Open | Passage-while-open behavior applied to every newly drawn or converted window. |
-| Default Vault Size | Max Size to Vault applied to every newly drawn or converted window (when vaultable). |
+| Default Material | Material of new windows, and of solid walls converted into one. Converted see-through walls become glass. |
+| Default Token Passage | Who can pass through a newly created or converted window while it is open. |
+| Default Largest Size | Largest size allowed through a newly created or converted window, when size-limited. |
 
-Existing windows are never changed retroactively by these settings — adjust individual windows from their Wall Configuration sheet.
+Existing windows are never changed retroactively by these settings — adjust individual windows from their own configuration sheet.
 
 ## Compatibility
 
 - **Foundry VTT**: v14 (verified for 14.371).
-- **Game system**: none required. The vaultable size cap uses dnd5e's actor size scale when dnd5e is the active system; on any other system, windows can still be marked vaultable, they simply aren't size-restricted.
-- Built on documented, public Foundry APIs (`CONFIG.Wall.documentClass`, `CONFIG.Canvas.doorControlClass`, standard hooks) with no socket usage and no monkey-patching, for the best chance of coexisting with other door- or wall-related modules.
-- **[Arms Reach](https://foundryvtt.com/packages/arms-reach)**: tested, compatible.
+- **Game system**: none required. The size limit uses dnd5e's actor size scale when dnd5e is the active system; on any other system, size-limited windows let everyone pass.
+- Built on documented, public Foundry APIs (`CONFIG.Wall.documentClass`, `CONFIG.Canvas.layers`, `CONFIG.Canvas.doorControlClass`, standard hooks) with no socket usage and no monkey-patching, for the best chance of coexisting with other door- or wall-related modules.
+- **[Arms Reach](https://foundryvtt.com/packages/arms-reach)**: compatible. Windows respect its door range, and its per-object range can be set in the window's configuration.
 
 ## Credits
 

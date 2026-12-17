@@ -1,29 +1,39 @@
 {
   "BETTER_WINDOWS": {
     "Controls": {
-      "DrawWindow": "Desenhar Janela Melhorada",
+      "CreateWindow": "Criar Janela Melhorada",
       "ConvertSelected": "Converter Paredes Selecionadas em Janelas Melhoradas"
     },
     "Notifications": {
-      "NoWallsSelected": "Nenhuma parede selecionada. Selecione uma ou mais paredes primeiro.",
+      "NoWallsSelected": "Nenhuma parede comum selecionada. Selecione uma ou mais paredes primeiro.",
       "ConvertedWalls": "{count} parede(s) convertida(s) em Janela Melhorada.",
       "TooLargeToVault": "Essa criatura é grande demais para transpor essa janela."
     },
     "Config": {
       "Legend": "Janela Melhorada",
-      "Enabled": "Tratar como Janela Melhorada",
       "Material": "Material",
-      "MaterialGlass": "Vidro (ver através, bloqueia som)",
-      "MaterialOpaque": "Opaco (bloqueia visão e som)",
-      "ClosedMovement": "Passagem com Janela Aberta",
+      "MaterialGlass": "Vidro",
+      "MaterialOpaque": "Opaco",
+      "ClosedMovement": "Passagem de Tokens",
       "ClosedMovementBlocked": "Qualquer um pode passar",
-      "ClosedMovementVaultable": "Limitado por tamanho (Transponível)",
-      "ClosedMovementHint": "Aplica-se somente com a janela aberta.",
-      "MaxVaultSize": "Tamanho Máximo para Transpor",
-      "MaxVaultSizeHint": "Tokens maiores são bloqueados mesmo com a janela aberta.",
-      "MaterialCustom": "Personalizado (conforme abaixo)",
-      "MaterialHint": "Preenche Visão e Luz abaixo. Qualquer outra configuração da parede é mantida.",
-      "ClosedMovementImpassable": "Bloqueado (ninguém pode passar)"
+      "ClosedMovementVaultable": "Limitado por tamanho",
+      "MaxVaultSize": "Maior Tamanho Permitido",
+      "MaxVaultSizeHint": "Tokens maiores são bloqueados. Requer o sistema dnd5e.",
+      "MaterialHint": "Vidro permite ver através, aberta ou fechada. Opaco bloqueia visão e luz enquanto fechada.",
+      "ClosedMovementImpassable": "Bloqueado (ninguém pode passar)",
+      "Title": "Configuração da Janela Melhorada",
+      "Submit": "Atualizar Janela",
+      "WhenClosed": "Fechada ou Trancada",
+      "WhenOpen": "Aberta",
+      "WindowConfiguration": "Configuração da Janela",
+      "WindowState": "Estado da Janela",
+      "WindowSound": "Som da Janela",
+      "WindowAnimation": "Animação da Janela",
+      "WindowTexture": "Textura da Janela",
+      "WindowTextureHint": "A animação só aparece quando há uma textura definida.",
+      "FlipTexture": "Inverter Textura da Janela",
+      "DoubleWindow": "Janela Dupla",
+      "StrengthHint": "O quanto a janela se move ao abrir, de 0 a 2."
     },
     "DoorControl": {
       "Open": "Janela Aberta",
@@ -36,16 +46,16 @@
         "Hint": "Liga ou desliga o módulo inteiro. Desativar interrompe todo o comportamento do Better Window (ícones, controles, configuração, regras de movimento). Requer recarregar a aplicação após alterar."
       },
       "DefaultVaultSize": {
-        "Name": "Tamanho Padrão para Transpor",
-        "Hint": "O Tamanho Máximo para Transpor pré-preenchido em toda Janela Melhorada recém-desenhada ou convertida. Janelas existentes não são afetadas; altere por janela na Configuração da Parede."
+        "Name": "Maior Tamanho Padrão",
+        "Hint": "O maior tamanho que passa por uma Janela Melhorada recém-criada ou convertida quando a passagem é limitada por tamanho. Janelas existentes não são afetadas."
       },
       "DefaultMaterial": {
         "Name": "Material Padrão",
-        "Hint": "O Material aplicado a paredes sólidas ao virarem Janela Melhorada. Paredes que já têm configuração própria de visão ou luz, como as janelas do Foundry, mantêm a sua."
+        "Hint": "O material das Janelas Melhoradas recém-criadas e das paredes sólidas convertidas. Paredes que já permitem ver através, como as janelas do Foundry, viram vidro."
       },
       "DefaultClosedMovement": {
-        "Name": "Passagem Padrão com Janela Aberta",
-        "Hint": "A opção de Passagem com Janela Aberta pré-preenchida em toda Janela Melhorada recém-desenhada ou convertida. Janelas existentes não são afetadas; altere por janela na Configuração da Parede."
+        "Name": "Passagem de Tokens Padrão",
+        "Hint": "Quem pode passar por uma Janela Melhorada recém-criada ou convertida enquanto ela está aberta. Janelas existentes não são afetadas."
       }
     }
   }

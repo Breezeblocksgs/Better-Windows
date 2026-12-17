@@ -1,29 +1,39 @@
 {
   "BETTER_WINDOWS": {
     "Controls": {
-      "DrawWindow": "Draw Better Window",
+      "CreateWindow": "Create Better Window",
       "ConvertSelected": "Convert Selected Walls to Better Windows"
     },
     "Notifications": {
-      "NoWallsSelected": "No walls selected. Select one or more walls first.",
+      "NoWallsSelected": "No regular walls selected. Select one or more walls first.",
       "ConvertedWalls": "Converted {count} wall(s) to Better Windows.",
       "TooLargeToVault": "This creature is too large to vault through that window."
     },
     "Config": {
       "Legend": "Better Window",
-      "Enabled": "Treat as Better Window",
       "Material": "Material",
-      "MaterialGlass": "Glass (see through, blocks sound)",
-      "MaterialOpaque": "Opaque (blocks sight and sound)",
-      "ClosedMovement": "Passage While Open",
+      "MaterialGlass": "Glass",
+      "MaterialOpaque": "Opaque",
+      "ClosedMovement": "Token Passage",
       "ClosedMovementBlocked": "Anyone can pass",
-      "ClosedMovementVaultable": "Size-limited (Vaultable)",
-      "ClosedMovementHint": "Applies only while the window is open.",
-      "MaxVaultSize": "Max Size to Vault",
-      "MaxVaultSizeHint": "Larger tokens are stopped even while the window is open.",
-      "MaterialCustom": "Custom (as set below)",
-      "MaterialHint": "Fills in Sight and Light below. Any other wall setting is kept.",
-      "ClosedMovementImpassable": "Blocked (no one can pass)"
+      "ClosedMovementVaultable": "Size-limited",
+      "MaxVaultSize": "Largest Size Allowed",
+      "MaxVaultSizeHint": "Larger tokens are stopped. Needs the dnd5e system.",
+      "MaterialHint": "Glass can be seen through open or closed. Opaque blocks sight and light while closed.",
+      "ClosedMovementImpassable": "Blocked (no one can pass)",
+      "Title": "Better Window Configuration",
+      "Submit": "Update Window",
+      "WhenClosed": "When Closed or Locked",
+      "WhenOpen": "When Open",
+      "WindowConfiguration": "Window Configuration",
+      "WindowState": "Window State",
+      "WindowSound": "Window Sound",
+      "WindowAnimation": "Window Animation",
+      "WindowTexture": "Window Texture",
+      "WindowTextureHint": "The animation is only shown when a texture is set.",
+      "FlipTexture": "Flip Window Texture",
+      "DoubleWindow": "Double Window",
+      "StrengthHint": "How far the window moves when it opens, from 0 to 2."
     },
     "DoorControl": {
       "Open": "Open Window",
@@ -36,16 +46,16 @@
         "Hint": "Turns the entire module on or off. Disabling stops all Better Window behavior (icons, controls, config, movement rules). Requires an application reload after changing."
       },
       "DefaultVaultSize": {
-        "Name": "Default Vault Size",
-        "Hint": "The Max Size to Vault pre-filled on every newly drawn or converted Better Window. Existing windows are unaffected; change it per-window in Wall Configuration."
+        "Name": "Default Largest Size",
+        "Hint": "The largest size allowed through a newly created or converted Better Window when its passage is size-limited. Existing windows are unaffected."
       },
       "DefaultMaterial": {
         "Name": "Default Material",
-        "Hint": "The Material applied to solid walls when they become a Better Window. Walls that already have their own sight or light settings, such as Foundry windows, keep them."
+        "Hint": "The material of newly created Better Windows, and of solid walls converted into one. Converted see-through walls, such as Foundry windows, become glass."
       },
       "DefaultClosedMovement": {
-        "Name": "Default Passage While Open",
-        "Hint": "The Passage While Open setting pre-filled on every newly drawn or converted Better Window. Existing windows are unaffected; change it per-window in Wall Configuration."
+        "Name": "Default Token Passage",
+        "Hint": "Who can pass through a newly created or converted Better Window while it is open. Existing windows are unaffected."
       }
     }
   }

@@ -1,0 +1,111 @@
+{{#*inline "senses"}}
+{{#each state.senses as |sense|}}
+<div class="form-group">
+    <label for="{{../rootId}}-{{../name}}-{{sense.key}}">{{localize sense.label}}</label>
+    <div class="form-fields">
+        <select id="{{../rootId}}-{{../name}}-{{sense.key}}" name="{{../state.path}}.{{sense.key}}" data-dtype="Number" data-sense>
+            {{selectOptions ../senseTypes selected=sense.value localize=true}}
+        </select>
+        <input type="number" class="threshold" name="{{../state.path}}.threshold.{{sense.key}}" min="0" step="any"
+               value="{{sense.range}}" placeholder="{{../gridUnits}}" aria-label="{{../gridUnits}}">
+    </div>
+</div>
+{{/each}}
+<div class="form-group slim" data-attenuation>
+    <label for="{{rootId}}-{{name}}-attenuation">{{localize "WALL.FIELDS.threshold.attenuation.label"}}</label>
+    <div class="form-fields">
+        <input type="checkbox" id="{{rootId}}-{{name}}-attenuation" name="{{state.path}}.threshold.attenuation" {{checked state.attenuation}}>
+    </div>
+</div>
+{{/inline}}
+<div class="standard-form scrollable">
+    <fieldset>
+        <legend>{{localize "BETTER_WINDOWS.Config.Legend"}}</legend>
+        <div class="form-group">
+            <label for="{{rootId}}-material">{{localize "BETTER_WINDOWS.Config.Material"}}</label>
+            <div class="form-fields">
+                <select id="{{rootId}}-material" name="{{flagPath}}.material">
+                    {{selectOptions materials selected=flag.material localize=true}}
+                </select>
+            </div>
+            <p class="hint">{{localize "BETTER_WINDOWS.Config.MaterialHint"}}</p>
+        </div>
+        {{formGroup fields.levels value=source.levels rootId=rootId input=inputs.createMultiSelectInput
+                    options=selectableLevels}}
+        {{formGroup fields.dir value=source.dir rootId=rootId localize=true}}
+    </fieldset>
+
+    <fieldset data-window-state>
+        <legend>{{localize "BETTER_WINDOWS.Config.WhenClosed"}}</legend>
+        {{> senses state=closed name="closed"}}
+    </fieldset>
+
+    <fieldset data-window-state>
+        <legend>{{localize "BETTER_WINDOWS.Config.WhenOpen"}}</legend>
+        {{> senses state=open name="open"}}
+        <div class="form-group">
+            <label for="{{rootId}}-passage">{{localize "BETTER_WINDOWS.Config.ClosedMovement"}}</label>
+            <div class="form-fields">
+                <select id="{{rootId}}-passage" name="{{flagPath}}.closedMovement">
+                    {{selectOptions movements selected=flag.closedMovement localize=true}}
+                </select>
+            </div>
+        </div>
+        <div class="form-group" data-max-size>
+            <label for="{{rootId}}-max-size">{{localize "BETTER_WINDOWS.Config.MaxVaultSize"}}</label>
+            <div class="form-fields">
+                <select id="{{rootId}}-max-size" name="{{flagPath}}.maxVaultSize">
+                    {{selectOptions sizes selected=maxVaultSize}}
+                </select>
+            </div>
+            <p class="hint">{{localize "BETTER_WINDOWS.Config.MaxVaultSizeHint"}}</p>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>{{localize "BETTER_WINDOWS.Config.WindowConfiguration"}}</legend>
+        {{formGroup fields.ds value=source.ds rootId=rootId localize=true label="BETTER_WINDOWS.Config.WindowState"}}
+        <div class="form-group door-sound">
+            <label for="{{rootId}}-doorSound">{{localize "BETTER_WINDOWS.Config.WindowSound"}}</label>
+            <div class="form-fields">
+                <select id="{{rootId}}-doorSound" name="doorSound">
+                    {{selectOptions doorSounds selected=source.doorSound blank="" localize=true}}
+                </select>
+                <a data-action="previewSound" data-tooltip aria-label="{{localize "COMMON.Preview"}}">
+                    <i class="fa-solid fa-play" inert></i>
+                </a>
+            </div>
+        </div>
+        {{formGroup fields.animation.fields.type value=source.animation.type rootId=rootId choices=animationTypes
+                    labelAttr="label" blank="COMMON.None" localize=true}}
+    </fieldset>
+
+    <fieldset data-animation>
+        <legend>{{localize "BETTER_WINDOWS.Config.WindowAnimation"}}</legend>
+        {{formGroup fields.animation.fields.texture value=animation.texture rootId=rootId localize=true
+                    label="BETTER_WINDOWS.Config.WindowTexture" hint="BETTER_WINDOWS.Config.WindowTextureHint"}}
+        {{formGroup fields.animation.fields.flip value=animation.flip rootId=rootId localize=true
+                    label="BETTER_WINDOWS.Config.FlipTexture"}}
+        {{formGroup fields.animation.fields.double value=animation.double rootId=rootId localize=true
+                    label="BETTER_WINDOWS.Config.DoubleWindow"}}
+        {{formGroup fields.animation.fields.direction value=animation.direction rootId=rootId
+                    options=animationDirections}}
+        {{formGroup fields.animation.fields.duration value=animation.duration rootId=rootId classes="slim"}}
+        {{formGroup fields.animation.fields.strength value=animation.strength rootId=rootId localize=true
+                    hint="BETTER_WINDOWS.Config.StrengthHint"}}
+    </fieldset>
+
+    {{#if armsReach}}
+    <fieldset>
+        <legend>Arms Reach</legend>
+        <div class="form-group slim">
+            <label for="{{rootId}}-arms-reach">{{localize "arms-reach.placeableRange.label"}}</label>
+            <div class="form-fields">
+                <input type="number" id="{{rootId}}-arms-reach" name="flags.arms-reach.range" min="0" max="15" step="0.5"
+                       value="{{armsReach.value}}">
+            </div>
+            <p class="hint">{{localize "arms-reach.placeableRange.hint"}}</p>
+        </div>
+    </fieldset>
+    {{/if}}
+</div>

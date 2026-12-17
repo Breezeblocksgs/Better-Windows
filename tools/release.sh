@@ -17,7 +17,7 @@ PAYLOAD="$DIST/better-windows"
 
 rm -rf "$DIST"
 mkdir -p "$PAYLOAD"
-cp -r module.json scripts styles lang icons README.md "$PAYLOAD/"
+cp -r module.json scripts templates styles lang icons README.md "$PAYLOAD/"
 
 python3 - "$PAYLOAD" "$DIST/module.zip" <<'PY'
 import sys, zipfile, os
