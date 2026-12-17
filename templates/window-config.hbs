@@ -3,7 +3,7 @@
 <div class="form-group">
     <label for="{{../rootId}}-{{../name}}-{{sense.key}}">{{localize sense.label}}</label>
     <div class="form-fields">
-        <select id="{{../rootId}}-{{../name}}-{{sense.key}}" name="{{../state.path}}.{{sense.key}}" data-dtype="Number" data-sense>
+        <select id="{{../rootId}}-{{../name}}-{{sense.key}}" name="{{../state.path}}.{{sense.key}}" data-dtype="Number" data-sense="{{sense.key}}">
             {{selectOptions ../senseTypes selected=sense.value localize=true}}
         </select>
         <input type="number" class="threshold" name="{{../state.path}}.threshold.{{sense.key}}" min="0" step="any"
@@ -35,12 +35,12 @@
         {{formGroup fields.dir value=source.dir rootId=rootId localize=true}}
     </fieldset>
 
-    <fieldset data-window-state>
+    <fieldset data-window-state="closed">
         <legend>{{localize "BETTER_WINDOWS.Config.WhenClosed"}}</legend>
         {{> senses state=closed name="closed"}}
     </fieldset>
 
-    <fieldset data-window-state>
+    <fieldset data-window-state="open">
         <legend>{{localize "BETTER_WINDOWS.Config.WhenOpen"}}</legend>
         {{> senses state=open name="open"}}
         <div class="form-group">

@@ -68,7 +68,7 @@ export default class BetterWindowConfig extends foundry.applications.sheets.Plac
       sizes: Object.fromEntries(getSizeOptions().map(({ key, label }) => [key, label])),
       maxVaultSize: flag.maxVaultSize ?? getDefaultVaultSize(),
       senseTypes: fields.sight.choices,
-      closed: state("closed", ["sound"]),
+      closed: state("closed", ["light", "sight", "sound"]),
       open: state("open", ["light", "sight", "sound"]),
       doorSounds: CONFIG.Wall.doorSounds,
       animation: source.animation || fields.animation.clean({}),
@@ -97,10 +97,14 @@ export default class BetterWindowConfig extends foundry.applications.sheets.Plac
   /** Show only the inputs that matter for the current choices. */
   #refreshVisibility() {
     const { elements } = this.form;
+    const opaque = elements[`${FLAG_PATH}.material`].value === "opaque";
     for (const fieldset of this.form.querySelectorAll("[data-window-state]")) {
       let ranged = false;
       for (const select of fieldset.querySelectorAll("select[data-sense]")) {
-        const hasRange = Number(select.value) >= CONST.EDGE_SENSE_TYPES.PROXIMITY;
+        // An opaque window always blocks light and sight while closed.
+        const fixed = opaque && fieldset.dataset.windowState === "closed" && select.dataset.sense !== "sound";
+        select.closest(".form-group").hidden = fixed;
+        const hasRange = !fixed && Number(select.value) >= CONST.EDGE_SENSE_TYPES.PROXIMITY;
         const input = select.parentElement.querySelector("input.threshold");
         input.hidden = input.disabled = !hasRange;
         ranged ||= hasRange;

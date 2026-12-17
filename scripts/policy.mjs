@@ -9,10 +9,10 @@ const SCHEMA_VERSION = 2;
 
 const oneOf = (list, value) => (list.includes(value) ? value : list[0]);
 
-function normalizeState(raw, senses, fallback, { EDGE_SENSE_TYPES }) {
+function normalizeState(raw, defaults, { EDGE_SENSE_TYPES }) {
   const valid = Object.values(EDGE_SENSE_TYPES);
   const state = { threshold: { attenuation: raw?.threshold?.attenuation === true } };
-  for (const sense of senses) {
+  for (const [sense, fallback] of Object.entries(defaults)) {
     const range = raw?.threshold?.[sense];
     state[sense] = valid.includes(raw?.[sense]) ? raw[sense] : fallback;
     state.threshold[sense] = Number.isFinite(range) && range >= 0 ? range : null;
@@ -24,7 +24,7 @@ function normalizeState(raw, senses, fallback, { EDGE_SENSE_TYPES }) {
  * Normalize an arbitrary payload to a valid window flag, falling back to
  * defaults for missing or unrecognized values instead of throwing.
  *
- * - `material`: "glass" never blocks sight or light while closed, "opaque" always does.
+ * - `material`: "opaque" always blocks sight and light while closed, "glass" uses `closed`.
  * - `closedMovement`: passage while OPEN (legacy name, saved windows use it). "blocked" =
  *   anyone passes, "vaultable" = capped by `maxVaultSize`, "impassable" = nobody passes.
  * - `closed` / `open`: restrictions the user may adjust in each state.
@@ -40,8 +40,8 @@ export function normalizeWindowFlag(raw, validSizeKeys, constants) {
     material: oneOf(MATERIALS, raw?.material),
     closedMovement: oneOf(CLOSED_MOVEMENTS, raw?.closedMovement),
     maxVaultSize: validSizeKeys.includes(raw?.maxVaultSize) ? raw.maxVaultSize : null,
-    closed: normalizeState(raw?.closed, ["sound"], NORMAL, constants),
-    open: normalizeState(raw?.open, ["light", "sight", "sound"], NONE, constants),
+    closed: normalizeState(raw?.closed, { light: NONE, sight: NONE, sound: NORMAL }, constants),
+    open: normalizeState(raw?.open, { light: NONE, sight: NONE, sound: NONE }, constants),
   };
 }
 
@@ -50,7 +50,7 @@ export function windowFromWall({ light, sight, sound, threshold }, solidMaterial
   const solid = light === EDGE_SENSE_TYPES.NORMAL && sight === EDGE_SENSE_TYPES.NORMAL;
   return {
     material: solid ? solidMaterial : "glass",
-    closed: { sound, threshold: { sound: threshold?.sound, attenuation: threshold?.attenuation } },
+    closed: { sound, ...(solid ? {} : { light, sight }), threshold: { ...threshold } },
   };
 }
 
@@ -62,8 +62,8 @@ export function migrateWindowFlag(raw, wall, constants) {
 /** What a window blocks right now, as core Wall restriction fields. */
 export function windowRestrictions(flag, isOpen, { EDGE_SENSE_TYPES }) {
   const { NONE, NORMAL, PROXIMITY } = EDGE_SENSE_TYPES;
-  const material = flag.material === "opaque" ? NORMAL : NONE;
-  const state = isOpen ? flag.open : { light: material, sight: material, ...flag.closed };
+  const closed = flag.material === "opaque" ? { ...flag.closed, light: NORMAL, sight: NORMAL } : flag.closed;
+  const state = isOpen ? flag.open : closed;
   const range = (sense) => (state[sense] >= PROXIMITY ? state.threshold[sense] : null);
   return {
     light: state.light,

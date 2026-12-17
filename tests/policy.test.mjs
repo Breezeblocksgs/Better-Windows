@@ -18,12 +18,14 @@ test("malformed flags fall back to a glass window that blocks nothing while open
   }
 });
 
-test("material decides sight and light while closed; only sound is adjustable", () => {
+test("while closed, glass uses its settings and opaque always blocks sight and light", () => {
   const closed = { sound: 10, sight: 40, light: 40 };
   assert.deepEqual(senses(windowRestrictions(normalize({ material: "glass", closed }), false, CONST)),
-    { light: 0, sight: 0, sound: 10, move: 20 });
+    { light: 40, sight: 40, sound: 10, move: 20 });
   assert.deepEqual(senses(windowRestrictions(normalize({ material: "opaque", closed }), false, CONST)),
     { light: 20, sight: 20, sound: 10, move: 20 });
+  assert.deepEqual(senses(windowRestrictions(normalize({ material: "glass" }), false, CONST)),
+    { light: 0, sight: 0, sound: 20, move: 20 });
 });
 
 test("every restriction is adjustable while open, for both materials", () => {
@@ -46,13 +48,13 @@ test("only a blocked open window stops movement by itself", () => {
   }
 });
 
-test("converted walls keep their sound; solid ones take the default material", () => {
+test("converted walls keep their restrictions; solid ones take the default material", () => {
   const solid = { light: 20, sight: 20, sound: 20 };
   const native = { light: 30, sight: 30, sound: 30, threshold: { sound: 10, attenuation: true } };
-  assert.equal(windowFromWall(solid, "glass", CONST).material, "glass");
+  assert.deepEqual(windowFromWall(solid, "glass", CONST), { material: "glass", closed: { sound: 20, threshold: {} } });
   assert.equal(windowFromWall(solid, "opaque", CONST).material, "opaque");
   assert.deepEqual(windowFromWall(native, "opaque", CONST),
-    { material: "glass", closed: { sound: 30, threshold: { sound: 10, attenuation: true } } });
+    { material: "glass", closed: { light: 30, sight: 30, sound: 30, threshold: { sound: 10, attenuation: true } } });
 });
 
 test("version 1 windows take their material from the wall, version 2 ones do not", () => {

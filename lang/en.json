@@ -19,7 +19,7 @@
       "ClosedMovementVaultable": "Size-limited",
       "MaxVaultSize": "Largest Size Allowed",
       "MaxVaultSizeHint": "Larger tokens are stopped. Needs the dnd5e system.",
-      "MaterialHint": "Glass can be seen through open or closed. Opaque blocks sight and light while closed.",
+      "MaterialHint": "Opaque always blocks sight and light while closed. Glass lets you choose what it blocks.",
       "ClosedMovementImpassable": "Blocked (no one can pass)",
       "Title": "Better Window Configuration",
       "Submit": "Update Window",
@@ -51,7 +51,7 @@
       },
       "DefaultMaterial": {
         "Name": "Default Material",
-        "Hint": "The material of newly created Better Windows, and of solid walls converted into one. Converted see-through walls, such as Foundry windows, become glass."
+        "Hint": "The material of newly created Better Windows, and of solid walls converted into one. Converted see-through walls, such as Foundry windows, become glass and keep their restrictions."
       },
       "DefaultClosedMovement": {
         "Name": "Default Token Passage",

@@ -13,9 +13,9 @@ A Better Window has its own tool, its own configuration sheet, and its own sight
 
 
 - **Create or convert** — the *Create Better Window* tool in the Walls toolbar draws windows directly, or convert any selection of existing walls in one batch action.
-- **Glass or opaque** — glass can always be seen through; opaque blocks sight and light until opened, like a wooden shutter.
+- **Glass or opaque** — glass can be seen through by default, with adjustable restrictions; opaque blocks sight and light until opened, like a wooden shutter.
 - **Open / Closed / Locked**, with a distinct icon for each state so players can tell at a glance.
-- **Separate restrictions per state** — adjust sound while closed, and light, sight and sound while open.
+- **Separate restrictions per state** — adjust light, sight and sound while closed and while open. Closed opaque windows only offer sound.
 - **Token passage** — while open, let anyone through, only creatures up to a given size (dnd5e size categories), or no one.
 - **Sounds and animations** — the same ones Foundry offers for doors.
 - **World settings** — enable/disable the whole module, and set world-wide defaults (material, passage behavior, max vault size) applied to every newly created window.
@@ -37,17 +37,17 @@ Then enable **Better Windows** in your world's module list.
 Open the Walls controls, pick the *Create Better Window* tool, and draw a segment as you would a wall. It's created closed, using your world's default material and passage settings.
 
 **Converting existing walls**
-Select one or more walls on the Walls layer, then click *Convert Selected Walls to Better Windows*. The wall's sound restriction is kept.
+Select one or more walls on the Walls layer, then click *Convert Selected Walls to Better Windows*. The wall's sound restriction is kept, and so are the sight and light restrictions of see-through walls, such as Foundry windows.
 
 **Configuring a window**
 Double-click a window to open its Better Window Configuration:
 - **Material** — Glass or Opaque.
-- **When Closed or Locked** — sound restriction. Sight and light are defined by the material, and nobody can pass.
+- **When Closed or Locked** — light and darkness, sight and sound restrictions for glass; only sound for opaque, which always blocks sight and light. Nobody can pass.
 - **When Open** — light and darkness, sight and sound restrictions, and **Token Passage**: *Anyone can pass*, *Size-limited* (with the largest size allowed) or *Blocked*.
 - **Window Configuration** — state, sound and animation, as for doors. Foundry only shows an animation when a texture is set.
 
 **Updating from version 1**
-Existing windows are kept. Windows that used custom sight or light values while closed now follow their material instead: fully solid ones are opaque, all others are glass.
+Existing windows are kept, including their restrictions while closed. Fully solid ones become opaque, all others glass.
 
 **Interacting**
 Left-click the window icon to open/close it, same as a core door. GMs can right-click to lock/unlock it.
@@ -59,7 +59,7 @@ Found under Foundry's **Configure Settings → Module Settings → Better Window
 | Setting | Description |
 |---|---|
 | Enable Better Window | Turns the entire module on or off. Disabling stops all Better Windows behavior. Requires reloading the application after changing. |
-| Default Material | Material of new windows, and of solid walls converted into one. Converted see-through walls become glass. |
+| Default Material | Material of new windows, and of solid walls converted into one. Converted see-through walls become glass and keep their restrictions. |
 | Default Token Passage | Who can pass through a newly created or converted window while it is open. |
 | Default Largest Size | Largest size allowed through a newly created or converted window, when size-limited. |
 

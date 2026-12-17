@@ -19,7 +19,7 @@
       "ClosedMovementVaultable": "Limitado por tamanho",
       "MaxVaultSize": "Maior Tamanho Permitido",
       "MaxVaultSizeHint": "Tokens maiores são bloqueados. Requer o sistema dnd5e.",
-      "MaterialHint": "Vidro permite ver através, aberta ou fechada. Opaco bloqueia visão e luz enquanto fechada.",
+      "MaterialHint": "Opaco sempre bloqueia visão e luz enquanto fechada. Vidro permite escolher o que bloqueia.",
       "ClosedMovementImpassable": "Bloqueado (ninguém pode passar)",
       "Title": "Configuração da Janela Melhorada",
       "Submit": "Atualizar Janela",
@@ -51,7 +51,7 @@
       },
       "DefaultMaterial": {
         "Name": "Material Padrão",
-        "Hint": "O material das Janelas Melhoradas recém-criadas e das paredes sólidas convertidas. Paredes que já permitem ver através, como as janelas do Foundry, viram vidro."
+        "Hint": "O material das Janelas Melhoradas recém-criadas e das paredes sólidas convertidas. Paredes que já permitem ver através, como as janelas do Foundry, viram vidro e mantêm suas restrições."
       },
       "DefaultClosedMovement": {
         "Name": "Passagem de Tokens Padrão",
