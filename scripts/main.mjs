@@ -2,7 +2,7 @@ import { MODULE_ID } from "./repository.mjs";
 import { checkDoorControlClassOwnership, refreshWindowDoorControls, registerDoorControlClass } from "./door-control.mjs";
 import { registerConvertControlButton } from "./converter.mjs";
 import { onRenderSceneControls, onRenderWallPalette, registerDrawTool, registerWallsLayerClass } from "./draw-tool.mjs";
-import { warmWindowIconTextures } from "./icon-assets.mjs";
+import { loadWindowIconTextures } from "./icon-assets.mjs";
 import { onPreMoveToken } from "./vault-guard.mjs";
 import { registerWallDocumentClass } from "./wall-document.mjs";
 import BetterWindowConfig from "./window-config.mjs";
@@ -30,11 +30,13 @@ Hooks.once("init", () => {
   Hooks.on("renderWallPalette", onRenderWallPalette);
   Hooks.on("renderSceneControls", onRenderSceneControls);
 
-  Hooks.on("canvasInit", checkDoorControlClassOwnership);
+  Hooks.on("canvasInit", () => {
+    checkDoorControlClassOwnership();
+    loadWindowIconTextures(); // start early, alongside the scene's own textures
+  });
 
   Hooks.on("canvasReady", () => {
-    // Canvas assets are guaranteed loadable by now; door controls may already have
-    // drawn with the fallback core icon before this resolves, so force a redraw.
-    warmWindowIconTextures().then(refreshWindowDoorControls);
+    // Door controls may have drawn with the fallback core icon before this resolves.
+    loadWindowIconTextures().then(refreshWindowDoorControls);
   });
 });

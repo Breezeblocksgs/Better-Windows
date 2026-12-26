@@ -1,5 +1,5 @@
 import { MODULE_ID, getWindowFlag } from "./repository.mjs";
-import { getCachedWindowIconTexture } from "./icon-assets.mjs";
+import { getWindowIconTexture } from "./icon-assets.mjs";
 
 let ParentDoorControl = null;
 let OurDoorControl = null;
@@ -30,9 +30,8 @@ export function registerDoorControlClass() {
       const flag = this._windowFlag;
       if (!flag) return super._getTexture();
       const state = this._windowVisualState;
-      // Cached texture resolves synchronously after canvasReady warms it; before that,
-      // fall back to the parent's texture for one frame rather than blocking render.
-      return getCachedWindowIconTexture(state) ?? super._getTexture();
+      // Until the icons load, show the parent's; refreshWindowDoorControls redraws afterwards.
+      return getWindowIconTexture(state) ?? super._getTexture();
     }
 
     _onMouseOver(event) {
@@ -100,7 +99,7 @@ export function checkDoorControlClassOwnership() {
  * as walls are placed on the canvas, which can race the async icon texture
  * load — without this, a window keeps the fallback core door icon until a
  * player clicks it (which triggers its own redraw). Call once the icon
- * textures are confirmed warmed (see icon-assets.mjs), on every canvasReady.
+ * textures are loaded (see icon-assets.mjs), on every canvasReady.
  */
 export function refreshWindowDoorControls() {
   for (const wall of canvas.walls?.placeables ?? []) {
